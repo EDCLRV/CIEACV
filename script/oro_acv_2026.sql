@@ -270,6 +270,7 @@ SELECT COUNT(*) AS unidades,
        COUNT(*) FILTER (WHERE municipio = 'n/a')      AS sin_municipio,
        COUNT(*) FILTER (WHERE nombre_unidad = 'n/a')  AS sin_catalogo
 FROM gold.dim_unidad_medica;
-
+SELECT grupo_edad, COUNT(*) AS perfiles FROM gold.dim_paciente GROUP BY 1 ORDER BY 1;
+SELECT COUNT(*) AS perfiles_paciente FROM gold.dim_paciente;
 SELECT nivel_atencion, COUNT(*) AS unidades FROM gold.dim_unidad_medica GROUP BY 1 ORDER BY 2 DESC;
 SELECT tipo_establecimiento, COUNT(*) AS unidades FROM gold.dim_unidad_medica GROUP BY 1 ORDER BY 2 DESC;
