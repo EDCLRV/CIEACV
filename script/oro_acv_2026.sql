@@ -225,10 +225,15 @@ FROM plata.egresos_acv_2026 e
 JOIN gold.dim_diagnostico_acv d ON d.codigo_cie10 = e.afecprin
 JOIN gold.dim_tiempo t          ON t.sk_tiempo = TO_CHAR(e.ingre,'YYYYMMDD')::int
 JOIN gold.dim_unidad_medica u   ON u.clues = e.clues
-JOIN tmp_paciente tp            ON tp.id = e.id
-JOIN gold.dim_paciente dp       ON dp.grupo_edad = tp.grupo_edad AND dp.sexo = tp.sexo
-                               AND dp.derechohabiencia = tp.derechohabiencia
-                               AND dp.tiene_diabetes = tp.dm AND dp.tiene_hipertension = tp.ht
+JOIN tmp_perfil tp              ON tp.id = e.id
+JOIN gold.dim_paciente dp       ON dp.sexo = tp.sexo
+                               AND dp.grupo_edad = tp.grupo_edad
+                               AND dp.derhab = tp.derhab
+                               AND dp.indigena = tp.indigena
+                               AND dp.habla_lengua = tp.habla_lengua
+                               AND dp.estado_conyugal_key = tp.estado_conyugal_key
+
+
 LEFT JOIN (
     SELECT id,
            MAX(CASE WHEN LEFT(afec,3) IN ('I10','I11','I12','I13','I15') THEN 1 ELSE 0 END) AS ht,
