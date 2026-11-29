@@ -197,15 +197,15 @@ ORDER BY c.clues;
 
 -- ---------- Carga de hechos ----------
 INSERT INTO gold.fact_hospitalizacion_acv (
-    id_egreso_origen, sk_diagnostico, sk_tiempo_ingreso, sk_unidad,sk_unidad,sk_paciente,
+    id_egreso_origen, sk_diagnostico, sk_tiempo_ingreso, sk_unidad, sk_paciente,
     edad, sexo, tiene_hipertension, tiene_diabetes, total_comorbilidades,
     total_procedimientos, dias_estancia, es_estancia_prolongada, es_defuncion)
 SELECT e.id::text,
        d.sk_diagnostico,
        t.sk_tiempo,
        u.sk_unidad,
-       u.sk_unidad,
        dp.sk_paciente,
+
        CASE e.cveedad WHEN 5 THEN e.edad
                       WHEN 4 THEN e.edad / 12
                       WHEN 3 THEN 0
