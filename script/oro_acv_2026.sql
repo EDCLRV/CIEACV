@@ -197,7 +197,7 @@ ORDER BY c.clues;
 
 -- ---------- Carga de hechos ----------
 INSERT INTO gold.fact_hospitalizacion_acv (
-    id_egreso_origen, sk_diagnostico, sk_tiempo_ingreso, sk_unidad,
+    id_egreso_origen, sk_diagnostico, sk_tiempo_ingreso, sk_unidad,sk_unidad,sk_paciente,
     edad, sexo, tiene_hipertension, tiene_diabetes, total_comorbilidades,
     total_procedimientos, dias_estancia, es_estancia_prolongada, es_defuncion)
 SELECT e.id::text,
