@@ -22,6 +22,7 @@
 --      CLUES se conserva el registro 'EN OPERACION'. Si un CLUES no esta en el catalogo,
 --      institucion y entidad se infieren del propio CLUES (3 letras y prefijo de 2 letras)
 --      y el resto queda 'n/a'.
+--  D10 con los grupos de edad de 10 años y la derechohabiencia según el catálogo.
 -- =====================================================================
 
 DO $$
