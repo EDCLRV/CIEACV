@@ -1,5 +1,5 @@
 -- =====================================================================
--- CAPA ORO - Modelo estrella ACV 2026   (plata -> gold)   v2
+-- CAPA ORO - Modelo estrella ACV 2026   (plata -> gold)   v3
 -- Base: acv_sql | Usuario: estudiante | Contenedor: postgres-acv
 -- Ejecucion: bash script/ejecutar_oro.sh  (carga antes plata.cat_clues)
 -- Requiere: plata.egresos_acv_2026, plata.afec_acv_2026, plata.proced_acv_2026,
