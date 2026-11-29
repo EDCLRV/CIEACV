@@ -75,7 +75,7 @@ CREATE TABLE plata.cat_clues (
     clues_anterior           TEXT
 );
 
-\copy plata.cat_clues FROM '/tmp/catalogo/CATCLUES.csv' WITH (FORMAT csv, HEADER true, DELIMITER '|', QUOTE E'\x01', ENCODING 'LATIN1')
+\copy plata.cat_clues FROM '/tmp/catalogo/CATCLUES.csv' WITH (FORMAT csv, HEADER true, DELIMITER '|', QUOTE E'\x01', ENCODING 'UTF8')
 
 CREATE INDEX ix_cat_clues_clues ON plata.cat_clues (clues);
 
