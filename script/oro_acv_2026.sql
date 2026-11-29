@@ -69,6 +69,40 @@ CREATE TABLE gold.dim_unidad_medica (
     nivel_atencion VARCHAR(100),
     tipo_establecimiento VARCHAR(100)
 );
+-- 3b. Dimension Paciente (perfil, no persona: no hay identificador de paciente)
+CREATE TABLE gold.dim_paciente (
+    sk_paciente SERIAL PRIMARY KEY,
+    sexo VARCHAR(20),
+    grupo_edad VARCHAR(20),
+    derhab VARCHAR(3),
+    indigena SMALLINT,
+    habla_lengua SMALLINT,
+    estado_conyugal_key SMALLINT,
+    UNIQUE (sexo, grupo_edad, derhab, indigena, habla_lengua, estado_conyugal_key)
+);
+
+CREATE TEMP TABLE tmp_perfil ON COMMIT DROP AS
+SELECT e.id,
+       CASE e.sexo WHEN 1 THEN 'HOMBRE' WHEN 2 THEN 'MUJER' WHEN 3 THEN 'INTERSEXUAL'
+                   WHEN 9 THEN 'SE IGNORA' ELSE 'NO ESPECIFICADO' END AS sexo,
+       CASE WHEN a.edad_anios IS NULL THEN 'No especificado'
+            WHEN a.edad_anios < 18 THEN '0-17'
+            WHEN a.edad_anios < 40 THEN '18-39'
+            WHEN a.edad_anios < 60 THEN '40-59'
+            WHEN a.edad_anios < 80 THEN '60-79'
+            ELSE '80+' END AS grupo_edad,
+       COALESCE(e.derhab,'n/a') AS derhab,
+       COALESCE(e.indigena,-1) AS indigena,
+       COALESCE(e.habla_lengua,-1) AS habla_lengua,
+       COALESCE(e.estado_conyugal_key,-1) AS estado_conyugal_key
+FROM plata.egresos_acv_2026 e
+CROSS JOIN LATERAL (SELECT CASE e.cveedad WHEN 5 THEN e.edad WHEN 4 THEN e.edad/12
+                                          WHEN 3 THEN 0 WHEN 2 THEN 0 END AS edad_anios) a;
+
+INSERT INTO gold.dim_paciente (sexo, grupo_edad, derhab, indigena, habla_lengua, estado_conyugal_key)
+SELECT DISTINCT sexo, grupo_edad, derhab, indigena, habla_lengua, estado_conyugal_key
+FROM tmp_perfil
+ORDER BY 1,2,3,4,5,6;
 
 -- 4. Tabla de Hechos Central
 CREATE TABLE gold.fact_hospitalizacion_acv (
@@ -77,6 +111,7 @@ CREATE TABLE gold.fact_hospitalizacion_acv (
     sk_diagnostico INT REFERENCES gold.dim_diagnostico_acv(sk_diagnostico),
     sk_tiempo_ingreso INT REFERENCES gold.dim_tiempo(sk_tiempo),
     sk_unidad INT REFERENCES gold.dim_unidad_medica(sk_unidad),
+    sk_paciente INT REFERENCES gold.dim_paciente(sk_paciente),
     edad INT,
     sexo VARCHAR(20),
     tiene_hipertension INT,
