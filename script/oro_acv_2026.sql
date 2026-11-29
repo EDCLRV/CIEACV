@@ -168,6 +168,8 @@ SELECT e.id::text,
        d.sk_diagnostico,
        t.sk_tiempo,
        u.sk_unidad,
+       u.sk_unidad,
+       dp.sk_paciente,
        CASE e.cveedad WHEN 5 THEN e.edad
                       WHEN 4 THEN e.edad / 12
                       WHEN 3 THEN 0
@@ -187,6 +189,10 @@ FROM plata.egresos_acv_2026 e
 JOIN gold.dim_diagnostico_acv d ON d.codigo_cie10 = e.afecprin
 JOIN gold.dim_tiempo t          ON t.sk_tiempo = TO_CHAR(e.ingre,'YYYYMMDD')::int
 JOIN gold.dim_unidad_medica u   ON u.clues = e.clues
+JOIN tmp_paciente tp            ON tp.id = e.id
+JOIN gold.dim_paciente dp       ON dp.grupo_edad = tp.grupo_edad AND dp.sexo = tp.sexo
+                               AND dp.derechohabiencia = tp.derechohabiencia
+                               AND dp.tiene_diabetes = tp.dm AND dp.tiene_hipertension = tp.ht
 LEFT JOIN (
     SELECT id,
            MAX(CASE WHEN LEFT(afec,3) IN ('I10','I11','I12','I13','I15') THEN 1 ELSE 0 END) AS ht,
@@ -210,11 +216,16 @@ BEGIN
     RAISE EXCEPTION 'Egresos en plata (%) distinto de hechos en gold (%)', n_plata, n_gold;
   END IF;
 END $$;
-
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM gold.fact_hospitalizacion_acv WHERE sk_paciente IS NULL) THEN
+    RAISE EXCEPTION 'Hay hechos sin sk_paciente';
+  END IF;
+END $$;
 CREATE INDEX ix_fact_dx     ON gold.fact_hospitalizacion_acv (sk_diagnostico);
 CREATE INDEX ix_fact_tiempo ON gold.fact_hospitalizacion_acv (sk_tiempo_ingreso);
 CREATE INDEX ix_fact_unidad ON gold.fact_hospitalizacion_acv (sk_unidad);
-
+CREATE INDEX ix_fact_paciente ON gold.fact_hospitalizacion_acv (sk_paciente);
 -- 5. Vista materializada de integracion para Python
 CREATE MATERIALIZED VIEW gold.dataset_integrado_acv AS
 SELECT 
