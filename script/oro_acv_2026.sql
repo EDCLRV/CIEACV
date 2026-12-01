@@ -343,7 +343,6 @@ SELECT 'dim_diagnostico_acv' AS tabla, COUNT(*) AS filas FROM gold.dim_diagnosti
 UNION ALL SELECT 'dim_tiempo',            COUNT(*) FROM gold.dim_tiempo
 UNION ALL SELECT 'dim_unidad_medica',     COUNT(*) FROM gold.dim_unidad_medica
 UNION ALL SELECT 'fact_hospitalizacion',  COUNT(*) FROM gold.fact_hospitalizacion_acv
-UNION ALL SELECT 'dataset_integrado_acv', COUNT(*) FROM gold.dataset_integrado_acv;
 
 SELECT subtipo_acv, COUNT(*) AS egresos,
        ROUND(100.0*AVG(es_defuncion),1)           AS pct_defuncion,
