@@ -274,9 +274,9 @@ WITH base AS (
   SELECT e.id, e.clues,
          CASE WHEN e.afecprin ~ '^I6[0-2]' THEN 'HEMORRAGICO' ELSE 'ISQUEMICO' END AS subtipo_acv,
          CASE WHEN e.cveedad = 4 THEN e.edad ELSE 0 END AS edad,
-         e.sexo, e.diasesta, e.derhab, e.indigena, e.hablalengua,
-         e.estadoconyugalkey, e.tipserv, e.servicioingre, e.entidad, e.vez, e.infec
-  FROM plata.egresosacv2026 e
+         e.sexo, e.dias_esta, e.derhab, e.indigena, e.habla_lengua,
+         e.estado_conyugal_key, e.tipserv, e.servicioingre, e.entidad, e.vez, e.infec
+  FROM plata.egresos_acv_2026 e
   WHERE e.afecprin ~ '^I6[0-3]' AND e.motegre <> 5
 ),
 uni AS (
@@ -299,7 +299,7 @@ com AS (
     bool_or(afec ~ '^E66')     AS obesidad,
     bool_or(afec ~ '^J1[2-8]') AS neumonia,
     COUNT(DISTINCT afec)       AS n_afecciones
-  FROM plata.afecacv2026 GROUP BY id
+  FROM plata.afec_acv_2026 GROUP BY id
 ),
 pro AS (
   SELECT id,
@@ -310,10 +310,10 @@ pro AS (
     bool_or(promed ~ '^0[12]')                       AS neurocirugia,
     bool_or(promed IN ('9604','9670','9671','9672')) AS soporte_vent,
     COUNT(*)                                         AS n_procedimientos
-  FROM plata.procedacv2026 GROUP BY id
+  FROM plata.proced_acv_2026 GROUP BY id
 )
-SELECT b.id, b.subtipo_acv, b.edad, b.sexo, b.diasesta, b.derhab, b.indigena, b.hablalengua,
-       b.estadoconyugalkey, b.tipserv, b.servicioingre, b.entidad, b.vez, b.infec,
+SELECT b.id, b.subtipo_acv, b.edad, b.sexo, b.dias_esta, b.derhab, b.indigena, b.habla_lengua,
+       b.estado_conyugal_key, b.tipserv, b.servicioingre, b.entidad, b.vez, b.infec,
        COALESCE(u.institucion,'NA')          AS institucion,
        COALESCE(u.nivel_atencion,'NA')       AS nivel_atencion,
        COALESCE(u.tipo_establecimiento,'NA') AS tipo_establecimiento,
