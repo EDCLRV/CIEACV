@@ -337,7 +337,7 @@ LEFT JOIN uni u ON u.clues = b.clues
 LEFT JOIN com c ON c.id = b.id
 LEFT JOIN pro p ON p.id = b.id;
 
-
+COMMIT;
 -- ---------- Resumen de verificacion ----------
 SELECT 'dim_diagnostico_acv' AS tabla, COUNT(*) AS filas FROM gold.dim_diagnostico_acv
 UNION ALL SELECT 'dim_tiempo',            COUNT(*) FROM gold.dim_tiempo
