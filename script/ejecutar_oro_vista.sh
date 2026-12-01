@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uso (desde la raiz del repo): bash script/ejecutar_oro.sh
+# Uso (desde la raiz del repo): bash script/ejecutar_oro_vista.sh
 # Requiere: plata ya ejecutada (bash script/ejecutar_plata.sh), que incluye plata.cat_clues
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
