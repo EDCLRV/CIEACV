@@ -18,15 +18,14 @@ docker exec -i postgres-acv psql -U estudiante -d acv_sql -tAc \
   || { echo "Falta plata.cat_clues: ejecuta primero bash script/ejecutar_plata.sh"; exit 1; }
 
 docker cp "$SQL" postgres-acv:/tmp/oro_acv_2026.sql
-docker cp "$SQL_VISTA" postgres-acv:/tmp/gold_vista_sobrevivientes.sql
+
 
 # 1) Capa oro principal
 docker exec -i postgres-acv psql -U estudiante -d acv_sql -v ON_ERROR_STOP=1 -f /tmp/oro_acv_2026.sql
 
-# 2) Vista de sobrevivientes (debe ir despues, por si oro recrea el esquema gold)
-docker exec -i postgres-acv psql -U estudiante -d acv_sql -v ON_ERROR_STOP=1 -f /tmp/gold_vista_sobrevivientes.sql
 
-# 3) Validacion: la vista no debe duplicar ni perder egresos
+
+# 2) Validacion: la vista no debe duplicar ni perder egresos
 docker exec -i postgres-acv psql -U estudiante -d acv_sql -v ON_ERROR_STOP=1 -c \
   "SELECT (SELECT COUNT(*) FROM gold.vista_sobrevivientes_acv) AS filas_vista,
           (SELECT COUNT(*) FROM plata.egresos_acv_2026
