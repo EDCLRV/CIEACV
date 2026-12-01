@@ -342,14 +342,17 @@ LEFT JOIN pro p ON p.id = b.id;
 SELECT 'dim_diagnostico_acv' AS tabla, COUNT(*) AS filas FROM gold.dim_diagnostico_acv
 UNION ALL SELECT 'dim_tiempo',            COUNT(*) FROM gold.dim_tiempo
 UNION ALL SELECT 'dim_unidad_medica',     COUNT(*) FROM gold.dim_unidad_medica
+UNION ALL SELECT 'dim_paciente',          COUNT(*) FROM gold.dim_paciente
 UNION ALL SELECT 'fact_hospitalizacion',  COUNT(*) FROM gold.fact_hospitalizacion_acv
+UNION ALL SELECT 'vista_sobrevivientes',  COUNT(*) FROM gold.vista_sobrevivientes_acv;
 
-SELECT subtipo_acv, COUNT(*) AS egresos,
-       ROUND(100.0*AVG(es_defuncion),1)           AS pct_defuncion,
-       ROUND(100.0*AVG(es_estancia_prolongada),1) AS pct_estancia_prolongada,
-       ROUND(AVG(dias_estancia),1)                AS dias_prom
-FROM gold.dataset_integrado_acv
-GROUP BY subtipo_acv ORDER BY egresos DESC;
+SELECT d.subtipo_acv, COUNT(*) AS egresos,
+       ROUND(100.0*AVG(f.es_defuncion),1)           AS pct_defuncion,
+       ROUND(100.0*AVG(f.es_estancia_prolongada),1) AS pct_estancia_prolongada,
+       ROUND(AVG(f.dias_estancia),1)                AS dias_prom
+FROM gold.fact_hospitalizacion_acv f
+JOIN gold.dim_diagnostico_acv d ON d.sk_diagnostico = f.sk_diagnostico
+GROUP BY d.subtipo_acv ORDER BY egresos DESC;
 
 SELECT SUM(es_defuncion) AS defunciones,
        SUM(es_estancia_prolongada) AS estancias_prolongadas,
