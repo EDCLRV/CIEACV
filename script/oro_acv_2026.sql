@@ -273,7 +273,7 @@ CREATE VIEW gold.vista_sobrevivientes_acv AS
 WITH base AS (
   SELECT e.id, e.clues,
          CASE WHEN e.afecprin ~ '^I6[0-2]' THEN 'HEMORRAGICO' ELSE 'ISQUEMICO' END AS subtipo_acv,
-         CASE WHEN e.cveedad = 4 THEN e.edad ELSE 0 END AS edad,
+         CASE e.cveedad WHEN 5 THEN e.edad WHEN 4 THEN e.edad / 12 ELSE 0 END AS edad,
          e.sexo, e.dias_esta, e.derhab, e.indigena, e.habla_lengua,
          e.estado_conyugal_key, e.tipserv, e.servicioingre, e.entidad, e.vez, e.infec
   FROM plata.egresos_acv_2026 e
