@@ -267,7 +267,8 @@ CREATE INDEX ix_fact_dx     ON gold.fact_hospitalizacion_acv (sk_diagnostico);
 CREATE INDEX ix_fact_tiempo ON gold.fact_hospitalizacion_acv (sk_tiempo_ingreso);
 CREATE INDEX ix_fact_unidad ON gold.fact_hospitalizacion_acv (sk_unidad);
 CREATE INDEX ix_fact_paciente ON gold.fact_hospitalizacion_acv (sk_paciente);
--- 5. Vista materializada de integracion para Python
+
+-- 5. Vista de sobrevivientes para modelado
 CREATE VIEW gold.vista_sobrevivientes_acv AS
 WITH base AS (
   SELECT e.id, e.clues,
