@@ -1,0 +1,98 @@
++ set -euo pipefail
++++ dirname ejecutar_oro.sh
+++ cd .
+++ pwd
++ DIR=/workspaces/CIEACV/script
++ SQL=/workspaces/CIEACV/script/oro_acv_2026.sql
++ '[' -f /workspaces/CIEACV/script/oro_acv_2026.sql ']'
++ docker start postgres-acv
++ docker cp /workspaces/CIEACV/script/oro_acv_2026.sql postgres-acv:/tmp/oro_acv_2026.sql
++ docker exec -i postgres-acv psql -U estudiante -d acv_sql -v ON_ERROR_STOP=1 -f /tmp/oro_acv_2026.sql
+DO
+BEGIN
+psql:/tmp/oro_acv_2026.sql:41: NOTICE:  drop cascades to 6 other objects
+DETAIL:  drop cascades to table gold.dim_diagnostico_acv
+drop cascades to table gold.dim_tiempo
+drop cascades to table gold.dim_unidad_medica
+drop cascades to table gold.dim_paciente
+drop cascades to table gold.fact_hospitalizacion_acv
+drop cascades to view gold.vista_sobrevivientes_acv
+DROP SCHEMA
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+SELECT 20547
+INSERT 0 823
+CREATE TABLE
+INSERT 0 62
+INSERT 0 1722
+INSERT 0 670
+INSERT 0 20547
+DO
+DO
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE VIEW
+COMMIT
+        tabla         | filas 
+----------------------+-------
+ dim_diagnostico_acv  |    62
+ dim_tiempo           |  1722
+ dim_unidad_medica    |   670
+ dim_paciente         |   823
+ fact_hospitalizacion | 20547
+ vista_sobrevivientes |  6513
+(6 rows)
+
+     subtipo_acv      | egresos | pct_defuncion | pct_estancia_prolongada | dias_prom 
+----------------------+---------+---------------+-------------------------+-----------
+ Otro cerebrovascular |    9145 |          13.8 |                    21.2 |       6.0
+ Hemorragico          |    5203 |          27.1 |                    31.6 |       7.7
+ Isquemico            |    3217 |          15.4 |                    22.4 |       6.1
+ No especificado      |    2982 |          14.2 |                    19.1 |       5.5
+(4 rows)
+
+ defunciones | estancias_prolongadas | con_hta | con_dm | sin_edad 
+-------------+-----------------------+---------+--------+----------
+        3588 |                  4872 |    8779 |   4586 |        2
+(1 row)
+
+ unidades | sin_municipio | sin_catalogo 
+----------+---------------+--------------
+      670 |             1 |            1
+(1 row)
+
+   grupo_edad    | perfiles 
+-----------------+----------
+ 0-17            |       59
+ 18-39           |      121
+ 40-59           |      201
+ 60-79           |      252
+ 80+             |      188
+ No especificado |        2
+(6 rows)
+
+ perfiles_paciente 
+-------------------
+               823
+(1 row)
+
+ nivel_atencion | unidades 
+----------------+----------
+ SEGUNDO NIVEL  |      601
+ TERCER NIVEL   |       64
+ PRIMER NIVEL   |        4
+ n/a            |        1
+(4 rows)
+
+ tipo_establecimiento | unidades 
+----------------------+----------
+ DE HOSPITALIZACIÓN   |      664
+ DE CONSULTA EXTERNA  |        5
+ n/a                  |        1
+(3 rows)
+
