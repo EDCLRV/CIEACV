@@ -170,3 +170,49 @@ for v in imp.sort_values("shap_abs_medio", ascending=False).variable.head(3):
     shap.dependence_plot(v, sv, muestra, show=False)
     plt.tight_layout(); plt.savefig(os.path.join(OUT, f"shap_dep_{v}.png"), dpi=150); plt.close()
 print("Listo:", OUT)
+# ---------- Comparacion hemorragico vs isquemico ----------
+from sklearn.model_selection import cross_val_score as _cvs
+hem_m = muestra["subtipo_hemorragico"].values == 1
+
+comp = pd.DataFrame({
+    "variable": muestra.columns,
+    "shap_abs_hemorragico": np.abs(sv[hem_m]).mean(0),
+    "shap_abs_isquemico": np.abs(sv[~hem_m]).mean(0),
+    "shap_medio_hemorragico": sv[hem_m].mean(0),
+    "shap_medio_isquemico": sv[~hem_m].mean(0),
+})
+comp["dif_abs_hem_menos_isq"] = comp["shap_abs_hemorragico"] - comp["shap_abs_isquemico"]
+comp = comp.sort_values("shap_abs_hemorragico", ascending=False)
+comp.to_csv(os.path.join(OUT, "shap_comparacion_subtipo.csv"), index=False)
+
+for nombre, mask in [("hemorragico", hem_m), ("isquemico", ~hem_m)]:
+    shap.summary_plot(sv[mask], muestra[mask], show=False, max_display=15)
+    plt.title(f"SHAP - {nombre} (n={mask.sum()})")
+    plt.tight_layout(); plt.savefig(os.path.join(OUT, f"shap_beeswarm_{nombre}.png"), dpi=150); plt.close()
+
+top = comp.head(12).iloc[::-1]
+pos = np.arange(len(top))
+plt.figure(figsize=(8, 6))
+plt.barh(pos - 0.2, top["shap_abs_hemorragico"], 0.4, label="Hemorragico")
+plt.barh(pos + 0.2, top["shap_abs_isquemico"], 0.4, label="Isquemico")
+plt.yticks(pos, top["variable"]); plt.xlabel("|SHAP| medio"); plt.legend()
+plt.tight_layout(); plt.savefig(os.path.join(OUT, "shap_comparacion_subtipo.png"), dpi=150); plt.close()
+
+# Descriptivo por subtipo
+desc = df.assign(prolongada=y.values).groupby("subtipo_acv").agg(
+    n=("id", "size"), edad_prom=("edad", "mean"), dias_prom=("dias_esta", "mean"),
+    pct_prolongada=("prolongada", "mean"), pct_hta=("hipertension", "mean"),
+    pct_dm=("diabetes", "mean"), n_afecciones_prom=("n_afecciones", "mean"),
+    n_proced_prom=("n_procedimientos", "mean")).round(3)
+desc.to_csv(os.path.join(OUT, "descriptivo_por_subtipo.csv"))
+
+# Modelo separado por subtipo
+with open(os.path.join(OUT, "metricas_por_subtipo.txt"), "w") as f:
+    for nombre, v in [("hemorragico", 1), ("isquemico", 0)]:
+        m = X["subtipo_hemorragico"] == v
+        Xs = X[m].drop(columns=["subtipo_hemorragico"]); ys = y[m]
+        r = RandomForestClassifier(n_estimators=200, min_samples_leaf=5,
+                                   class_weight="balanced", n_jobs=2, random_state=42)
+        a = _cvs(r, Xs, ys, cv=StratifiedKFold(3, shuffle=True, random_state=42), scoring="roc_auc")
+        f.write(f"{nombre}: n={m.sum()} prevalencia={ys.mean():.3f} AUC CV3={a.mean():.3f}\n")
+print(desc); print(open(os.path.join(OUT, "metricas_por_subtipo.txt")).read())
